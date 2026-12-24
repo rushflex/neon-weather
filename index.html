@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neon Hava — Hava Durumu</title>
+  <meta name="description" content="Neon Hava: Open-Meteo verileriyle çalışan, Türkçe arayüzlü neon cyberpunk hava durumu uygulaması. Şehir arama, konumum, saatlik ve 7 günlük tahmin, °C/°F — API anahtarı gerekmez.">
+  <meta name="theme-color" content="#070a12">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Neon Hava — Hava Durumu">
+  <meta property="og:description" content="Şehrini ara, saatlik ve 7 günlük tahmini gör. Open-Meteo destekli, Türkçe, neon bir hava durumu uygulaması.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <!-- ==================== ÜST ÇUBUK ==================== -->
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="./" aria-label="Neon Hava ana sayfa">
+        <span class="brand__logo" aria-hidden="true">NH</span>
+        <span>Neon <b>Hava</b></span>
+      </a>
+      <div class="topbar__right">
+        <div class="unit-toggle" id="unit-toggle" role="group" aria-label="Sıcaklık birimi">
+          <button type="button" data-unit="metric" aria-pressed="true" title="Santigrat derece">°C</button>
+          <button type="button" data-unit="imperial" aria-pressed="false" title="Fahrenhayt">°F</button>
+        </div>
+        <a class="btn btn--ghost btn--sm topbar__portfolio" href="https://rushflex.github.io/rushflex-portfolio/" target="_blank" rel="noopener">Portfolyo <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--ghost btn--sm topbar__github" href="https://github.com/rushflex/neon-weather" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span class="topbar__github-label">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="loadbar" id="loadbar" aria-hidden="true"><span></span></div>
+
+  <main class="wrap" id="main">
+    <div class="net-banner" id="net-banner" role="status" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15.5 15.5 0 0 1 4.2-2.6M22 8.8a15.5 15.5 0 0 0-10.4-3.6M5.2 12.4a10 10 0 0 1 3.1-1.8M18.8 12.4a10 10 0 0 0-5.2-2.2M8.6 15.9a5 5 0 0 1 6.8 0M12 19.4h.01M3 3l18 18"/></svg>
+      <span>İnternet bağlantısı yok. Son yüklenen hava durumu gösteriliyor.</span>
+    </div>
+
+    <!-- ==================== HERO: ARAMA + ANLIK DURUM ==================== -->
+    <section class="hero" id="hero" data-theme="cloudy" aria-labelledby="place-name">
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="search-row">
+        <div class="search" id="search-wrap">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <label class="sr-only" for="search">Şehir ara</label>
+          <input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Şehir ara: İstanbul, Londra, Tokyo…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <span class="search__spinner" id="search-spinner" aria-hidden="true" hidden></span>
+          <div class="suggestions" id="suggestions" hidden>
+            <ul role="listbox" id="suggestion-list" aria-label="Şehir önerileri"></ul>
+            <p class="suggestions__status" id="suggestion-status" role="status" hidden></p>
+          </div>
+        </div>
+        <button class="btn btn--ghost geo-btn" id="geo-btn" type="button" title="Bulunduğum konumun hava durumunu göster">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <span class="geo-btn__label">Konumum</span>
+        </button>
+        <button class="icon-btn refresh-btn" id="refresh-btn" type="button" title="Hava durumunu yenile" aria-label="Hava durumunu yenile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.3L20 16M20 20v-4h-4"/></svg>
+        </button>
+      </div>
+
+      <div class="hero__body" id="hero-body">
+        <div class="hero__info">
+          <p class="eyebrow hero__eyebrow">
+            <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <span id="place-region">Türkiye</span>
+          </p>
+          <h1 class="hero__city" id="place-name">İstanbul</h1>
+          <p class="hero__date" id="now-date">Yükleniyor…</p>
+          <p class="hero__cond" id="now-cond">Hava durumu alınıyor</p>
+          <p class="hero__feels" id="now-feels">Open-Meteo verileri getiriliyor…</p>
+          <div class="chips" id="preset-chips" role="group" aria-label="Hızlı şehirler"></div>
+        </div>
+
+        <div class="hero__now" aria-live="polite">
+          <div class="hero__icon" id="now-icon" aria-hidden="true">
+            <span class="spinner spinner--lg"></span>
+          </div>
+          <div class="hero__temp" aria-label="Sıcaklık">
+            <span class="hero__num" id="now-temp">—</span><span class="hero__deg" aria-hidden="true">°</span>
+          </div>
+          <p class="hero__updated"><span class="live-dot" aria-hidden="true"></span><span id="now-updated">Yerel saat —</span></p>
+        </div>
+      </div>
+
+      <dl class="tiles" id="tiles" aria-label="Anlık hava durumu ayrıntıları">
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>En yüksek</dt>
+          <dd id="tile-max">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>En düşük</dt>
+          <dd id="tile-min">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 10.4A6 6 0 0 1 6 13.4C6 9.4 12 3 12 3Z"/></svg>Nem</dt>
+          <dd id="tile-humidity">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>Rüzgar</dt>
+          <dd id="tile-wind">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9ZM12 12v7a2 2 0 0 0 4 0"/></svg>Yağış ihtimali</dt>
+          <dd id="tile-precip">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18a8.5 8.5 0 1 1 14 0M12 14l3.6-3.8M12 18h.01"/></svg>Basınç</dt>
+          <dd id="tile-pressure">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.6v2M12 19.4v2M4.3 4.3l1.4 1.4M18.3 18.3l1.4 1.4M2.6 12h2M19.4 12h2M4.3 19.7l1.4-1.4M18.3 5.7l1.4-1.4"/></svg>UV indeksi</dt>
+          <dd id="tile-uv">—</dd>
+        </div>
+        <div class="tile">
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 4.5V11M9.4 7.1 12 4.5l2.6 2.6M5 13.5l-2-2M19 13.5l2-2"/></svg>Gün doğumu / batımı</dt>
+          <dd id="tile-sun">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ==================== HATA DURUMU ==================== -->
+    <section class="state-panel" id="error-panel" role="alert" hidden>
+      <div class="state-panel__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      </div>
+      <h2>Hava durumu alınamadı</h2>
+      <p id="error-text">Bağlantını kontrol edip tekrar dene.</p>
+      <button class="btn btn--primary" id="retry-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.3L20 16M20 20v-4h-4"/></svg>
+        Tekrar dene
+      </button>
+    </section>
+
+    <!-- ==================== İSKELET (ilk yükleme) ==================== -->
+    <div id="skeleton" aria-hidden="true">
+      <section class="panel sk-panel">
+        <div class="sk sk--title"></div>
+        <div class="sk-row">
+          <div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div><div class="sk sk--hour"></div>
+        </div>
+      </section>
+      <section class="panel sk-panel">
+        <div class="sk sk--title"></div>
+        <div class="sk sk--line"></div><div class="sk sk--line"></div><div class="sk sk--line"></div><div class="sk sk--line"></div><div class="sk sk--line"></div><div class="sk sk--line"></div>
+      </section>
+    </div>
+
+    <!-- ==================== İÇERİK ==================== -->
+    <div id="content" hidden>
+      <section class="panel hourly" aria-labelledby="hourly-title">
+        <header class="panel__head">
+          <div>
+            <p class="eyebrow">Önümüzdeki 24 saat</p>
+            <h2 class="panel__title" id="hourly-title">Saatlik <span class="grad-text">tahmin</span></h2>
+          </div>
+          <div class="scroll-btns">
+            <button class="icon-btn" id="hourly-prev" type="button" aria-label="Önceki saatler" title="Önceki saatler">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+            </button>
+            <button class="icon-btn" id="hourly-next" type="button" aria-label="Sonraki saatler" title="Sonraki saatler">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </header>
+        <ol class="hourly__list" id="hourly-list" tabindex="0" aria-label="Saatlik tahmin listesi"></ol>
+      </section>
+
+      <section class="panel daily" aria-labelledby="daily-title">
+        <header class="panel__head">
+          <div>
+            <p class="eyebrow">Bu hafta</p>
+            <h2 class="panel__title" id="daily-title">7 günlük <span class="grad-text">tahmin</span></h2>
+          </div>
+          <p class="panel__note" id="daily-note"></p>
+        </header>
+        <ol class="daily__list" id="daily-list"></ol>
+      </section>
+
+      <footer class="site-footer">
+        <span><strong>Neon Hava</strong> v1.0.0 · MIT lisans · Veriler <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>'dan alınır, API anahtarı gerekmez.</span>
+        <span><a href="https://github.com/rushflex/neon-weather" target="_blank" rel="noopener">GitHub</a> · <a href="https://rushflex.github.io/rushflex-portfolio/" target="_blank" rel="noopener">Portfolyo ↗</a></span>
+      </footer>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="assets/js/weather.js"></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

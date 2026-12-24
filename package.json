@@ -1,0 +1,11 @@
+{
+  "name": "neon-weather",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open-Meteo tabanlı, Türkçe arayüzlü neon cyberpunk hava durumu uygulaması",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "license": "MIT",
+  "author": "Rush Flex"
+}
